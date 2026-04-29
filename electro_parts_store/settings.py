@@ -39,7 +39,8 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'accounts',
     'products',
-    'orders.apps.OrdersConfig',
+    'orders',
+    'bootstrap5',
 ]
 
 MIDDLEWARE = [
