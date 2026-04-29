@@ -6,18 +6,7 @@ from django.core.paginator import Paginator
 import os
 from .models import Product, Supplier
 from .forms import ProductForm
-
-def get_user_role(user):
-    """Исправленное получение роли пользователя (Задача №2 из README)"""
-    if not user.is_authenticated:
-        return 'guest'
-    if user.is_superuser:
-        return 'admin'
-    if user.groups.filter(name='Менеджеры').exists():
-        return 'manager'
-    if user.groups.filter(name='Клиенты').exists():
-        return 'client'
-    return 'guest'
+from accounts.utils import get_user_role
 
 def product_list(request):
     """Список книг с поиском, фильтрацией и сортировкой"""

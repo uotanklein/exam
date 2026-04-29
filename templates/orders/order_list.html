@@ -9,7 +9,7 @@
             <th>Товары</th>
             <th>Статус</th>
             {% if current_user_role == 'manager' or current_user_role == 'admin' %}
-            <th>Действие</th>
+            <th>Действия</th>
             {% endif %}
         </tr>
     </thead>
@@ -18,10 +18,10 @@
         <tr>
             <td>{{ order.id }}</td>
             <td>{{ order.user.username }}</td>
-            <td>{% for item in order.items.all %}{{ item.title }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+            <td>{% for item in order.items.all %}{{ item.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
             <td><span class="badge bg-info">{{ order.get_status_display }}</span></td>
-            <td>
-                {% if current_user_role == 'manager' or current_user_role == 'admin' %}
+            {% if current_user_role == 'manager' or current_user_role == 'admin' %}
+            <td class="d-flex gap-2 align-items-center">
                 <form method="post" action="{% url 'orders:update_status' order.id %}" class="d-inline">
                     {% csrf_token %}
                     <select name="status" onchange="this.form.submit()">
@@ -30,8 +30,13 @@
                         {% endfor %}
                     </select>
                 </form>
-                {% endif %}
+                <form method="post" action="{% url 'orders:delete_order' order.id %}" class="d-inline"
+                      onsubmit="return confirm('Удалить заказ №{{ order.id }}?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+                </form>
             </td>
+            {% endif %}
         </tr>
         {% endfor %}
     </tbody>
