@@ -172,7 +172,28 @@
 
 {% block extra_js %}
 <script>
-    // TODO(student): опционально — защита от одновременного редактирования в двух вкладках
-    // (localStorage + beforeunload; раньше логика была здесь).
+    const lockKey = 'edit_lock_product_{{ product.id|default:"new" }}';
+    const currentTime = Date.now();
+
+    const existingLock = localStorage.getItem(lockKey);
+    if (existingLock) {
+        const lockData = JSON.parse(existingLock);
+        if (currentTime - lockData.timestamp < 3600000) {
+            alert('Пшол отсюда!.');
+        }
+    }
+
+    localStorage.setItem(lockKey, JSON.stringify({
+        timestamp: currentTime,
+        user: '{{ user.username }}'
+    }));
+
+    window.addEventListener('beforeunload', function () {
+        localStorage.removeItem(lockKey);
+    });
+
+    document.querySelector('form').addEventListener('submit', function() {
+        localStorage.removeItem(lockKey);
+    });
 </script>
 {% endblock %}

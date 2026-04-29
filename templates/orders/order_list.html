@@ -1,0 +1,39 @@
+{% extends 'base/base.html' %}
+{% block content %}
+<h2>Список заказов</h2>
+<table class="table">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Клиент</th>
+            <th>Товары</th>
+            <th>Статус</th>
+            {% if current_user_role == 'manager' or current_user_role == 'admin' %}
+            <th>Действие</th>
+            {% endif %}
+        </tr>
+    </thead>
+    <tbody>
+        {% for order in orders %}
+        <tr>
+            <td>{{ order.id }}</td>
+            <td>{{ order.user.username }}</td>
+            <td>{% for item in order.items.all %}{{ item.title }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+            <td><span class="badge bg-info">{{ order.get_status_display }}</span></td>
+            <td>
+                {% if current_user_role == 'manager' or current_user_role == 'admin' %}
+                <form method="post" action="{% url 'orders:update_status' order.id %}" class="d-inline">
+                    {% csrf_token %}
+                    <select name="status" onchange="this.form.submit()">
+                        {% for code, name in order.STATUS_CHOICES %}
+                        <option value="{{ code }}" {% if order.status == code %}selected{% endif %}>{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

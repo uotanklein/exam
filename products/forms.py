@@ -1,10 +1,9 @@
 from django import forms
+from django.core.exceptions import ValidationError
 from .models import Product
-
+from PIL import Image
 
 class ProductForm(forms.ModelForm):
-    """Форма для создания и редактирования карточки книги"""
-
     class Meta:
         model = Product
         fields = [
@@ -26,14 +25,19 @@ class ProductForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Добавляем подсказки к полям
         self.fields['price'].help_text = 'Цена в рублях'
         self.fields['discount'].help_text = 'Скидка в процентах (0-100)'
-        self.fields['quantity'].help_text = 'Количество на складе (не может быть отрицательным)'
-        self.fields['image'].help_text = 'Обложка (опционально, не больше 300x200 пикселей)'
+        self.fields['quantity'].help_text = 'Количество на складе'
+        self.fields['image'].help_text = 'Обложка (макс. 300x200)'
 
     def clean_image(self):
         image = self.cleaned_data.get('image')
-        # TODO(student): проверка размера обложки (например, не больше 300x200) и/или
-        # уменьшение через Pillow (раньше логика была здесь; восстановите при необходимости).
+        if image:
+            img = Image.open(image)
+            width, height = img.size
+            if width > 300 or height > 200:
+                raise ValidationError(
+                    f"Размер изображения слишком велик ({width}x{height}). "
+                    f"Максимально допустимый размер: 300x200 пикселей."
+                )
         return image
